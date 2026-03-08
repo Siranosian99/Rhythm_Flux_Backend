@@ -1,4 +1,5 @@
 import express from "express";
+import  audioData  from "./songs/song.js";
 const app = express();
 
 app.use(express.json()); // So Express know you're using JSON
@@ -34,6 +35,6 @@ app.get('/demo-object', (request, response) => {
 
 
 app.listen(3000,()=>{
-  console.log("asd")
+  console.log("Server Running")
 }
 );
