@@ -1,0 +1,113 @@
+Flutter
+   ↓
+Login with Google
+   ↓
+Google hesabı seçilir
+   ↓
+Google kullanıcı bilgisi verir
+   ↓
+Node.js backend email alır
+   ↓
+MongoDB kontrol eder
+   ↓
+User oluştur veya login yap
+   ↓
+JWT token gönder
+
+for flutter use 
+google_sign_in this package
+
+passport
+
+passport-google-oauth20
+
+jsonwebtoken
+
+mongoose
+
+
+
+
+Sana önerdiğim yöntem
+
+Flutter + Node.js için en temiz sistem:
+
+Flutter → google_sign_in
+        ↓
+idToken backend'e gönder
+        ↓
+Node.js Google token doğrular
+        ↓
+User oluştur veya login
+        ↓
+JWT token
+
+
+
+1️⃣ Google OAuth hazırlığı
+
+Google Cloud Console’da proje aç → sen bunu yaptın ✅
+
+OAuth consent screen ayarla → External seç
+
+OAuth Client oluştur → Web application veya mobil için gerekli ayarı yap
+
+Redirect URI ekle → development için http://localhost:3000/auth/google/callback
+
+Production için kendi domain’in olacak
+
+JSON dosyasını indir → client_id ve client_secret için
+
+2️⃣ Backend Node.js + Express
+
+User modeli oluştur (MongoDB + Mongoose):
+
+email
+
+password (normal signup için)
+
+googleId (Google login için)
+
+isVerified
+
+createdAt
+
+Normal signup akışı
+
+Kullanıcı email + password ile kayıt olur
+
+Password hashlenir
+
+isVerified = false
+
+Verify token üretilir
+
+Nodemailer ile Gmail’e link gönderilir
+
+Kullanıcı linke basınca backend isVerified = true yapar
+
+Login akışı
+
+Kullanıcı email + password ile login yapar
+
+Password doğrulanır
+
+isVerified kontrol edilir
+
+JWT token verilir
+
+Google login akışı
+
+Kullanıcı “Login with Google” butonuna basar
+
+Google hesabını seçer ve izin verir
+
+Google backend’e user bilgilerini gönderir (email, googleId, name)
+
+Backend MongoDB’de email kontrol eder
+
+Yoksa kullanıcı oluşturulur, isVerified = true
+
+Varsa direkt login yapılır
+
+JWT token üretilir ve kullanıcıya gönderilir
