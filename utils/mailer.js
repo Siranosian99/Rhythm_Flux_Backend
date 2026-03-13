@@ -18,7 +18,7 @@ export function mailSender(){
     );
 
 let mailDetails = {
-    from: 'alepp.vs2@gmail.com',
+    from: 'aleppo.vs2@gmail.com',
     to: 'siranos1999@gmail.com',
     html:htmlS
 };

@@ -1,7 +1,11 @@
 import express from "express";
-import { get } from "mongoose";
-const router=express.Router();
+import{ createAccount} from "./controllers/user_controller.js"
 
+const router = express.Router();
 
-router.post();
-router
+router.post("/create", createAccount);
+// router.post("/login", loginAccount);
+// router.post("/refresh", refreshTokenMethod);
+// router.put("/users", authMiddleware,updateAccount);
+// router.delete("/users/:id",authMiddleware ,deleteAccount);
+export default router;

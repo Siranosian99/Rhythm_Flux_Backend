@@ -12,6 +12,10 @@ const userSchema= mongoose.Schema({
         type:String,
         required:true
     },
+    verifyToken:
+    {type:String,
+      required:false,
+    },
      refreshToken:{
             type:String,
             required:false
