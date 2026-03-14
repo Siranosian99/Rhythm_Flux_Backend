@@ -1,4 +1,7 @@
 import mongoose from "mongoose"
+import  jwt from "jsonwebtoken";
+import bcrypt from 'bcryptjs'
+
 const userSchema= mongoose.Schema({
     googleId:{
         type:String,
@@ -6,11 +9,11 @@ const userSchema= mongoose.Schema({
     },
     email:{
         type:String,
-        required:true
+        required:false
     },
     password:{
         type:String,
-        required:true
+        required:false
     },
     verifyToken:
     {type:String,
@@ -40,4 +43,4 @@ userSchema.pre("save",async function hashPassword() {
      
 });
 
-export default mongoose.model("User",userSchema)
+export default mongoose.model("users",userSchema)

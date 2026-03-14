@@ -1,6 +1,6 @@
-import { verify } from "jsonwebtoken";
-import cyrpto from "crypto"
-
+import  verify from "jsonwebtoken";
+import crypto from "crypto"
+import users from "../models/user_model.js"
 export async function createAccount(req, res) {
     try {
 
@@ -15,7 +15,7 @@ export async function createAccount(req, res) {
         //   });
         // }
         const newUser = await users.create({
-            email: email,
+            email: req.body.email,
             password: req.body.password,
             verifyToken: token,
             refreshToken: "refreshed Token",
@@ -61,4 +61,4 @@ export async function createAccount(req, res) {
 
 //     }
 
-}
+// }
