@@ -3,6 +3,8 @@ import crypto from "crypto"
 import users from "../models/user_model.js"
 import bcrypt from 'bcryptjs'
 import  jwt from "jsonwebtoken";
+import nodemailer from "nodemailer"
+import fs from "fs"
 import { mailSender } from "../utils/mailer.js";
 
 export async function createAccount(req, res) {
@@ -15,6 +17,9 @@ export async function createAccount(req, res) {
         console.log(token);
       
         const userCheck =await users.findOne({ email:email })
+          let htmlS = fs.readFileSync("./utils/email.html", "utf8");
+         const VERIFY_LINK = `http://localhost:3000/verify-email?token=${token}`;
+             htmlS = htmlS.replace("{{VERIFY_LINK}}", VERIFY_LINK);
         if (userCheck) {
           return res.status(409).json({
             message: "Email already exists"
@@ -27,7 +32,34 @@ export async function createAccount(req, res) {
             refreshToken: "refreshed Token",
             createdAt: Date.now(),
         })
+       let mailTransporter =
+    nodemailer.createTransport(
+        {
+            service: 'gmail',
+             port: 465,
+   secure: true,
+            auth: {
+                user: 'aleppo.vs2@gmail.com',
+                pass: 'yltovszroyubeowm'
+            }
+        }
+    );
 
+let mailDetails = {
+    from: 'aleppo.vs2@gmail.com',
+    to: 'siranos1999@gmail.com',
+    html:htmlS
+};
+
+mailTransporter
+    .sendMail(mailDetails,
+        function (err, data) {
+            if (err) {
+                console.log(`Error Occurs:${err}`);
+            } else {
+                console.log('Email sent successfully');
+            }
+        });
         res.status(201).json({
             newUser, message: 'User Created Succsesfully'
         })
@@ -54,12 +86,17 @@ export async function loginUser(req,res) {
             const email = req.body.email
          const password = req.body.password
         const user=await users.findOne({ email: email });
+        const verifyToken=user.verifyToken
           const isPasswordCorrect = await bcrypt.compare(password, user.password);
-        if(!user || user.isVerified === false || !isPasswordCorrect){
-            res.status(401).json({
-            messaage:"User Not Found Token is Invalid or Password is Incorrect...."
-        })
-        }
+          if (!user.isVerified) {
+            // Kullanıcı daha önce verify edilmemişse mail gönder
+          await  mailSender();
+}
+        // if(!user || user.isVerified === false || !isPasswordCorrect){
+        //     res.status(401).json({
+        //     messaage:"User Not Found Token is Invalid or Password is Incorrect...."
+        // })
+        // }
            const accessToken = jwt.sign(
       {
         _id: user._id,
@@ -71,6 +108,7 @@ export async function loginUser(req,res) {
         expiresIn: "1m"
       }
     );
+   
     //     if (!isPasswordCorrect) {
     //   return res.status(401).json({
     //     message: "Password is Incorrect"
@@ -83,7 +121,7 @@ export async function loginUser(req,res) {
         // })
                res.status(200).json({
       message: "Login successful",
-      accessToken,
+      verifyToken,
     //   refreshToken,
       user
     });
@@ -97,20 +135,29 @@ export async function loginUser(req,res) {
     }
     
 }
+
+
 export async function verifyEmail(req,res){
     const token = req.body.verifyToken;
+      
     const user= await users.findOne({
         verifyToken:token
     })
     if(!user){
         res.status(400).json({
-            messaage:"User Not Found Token is Invalid"
+            messaage:"User Not Found..."
+        })}
+    if(!token)return  res.status(400).json({
+            messaage:"Token is Invalid..."
         })
-        mailSender();
-    }
+        
      user.isVerified=true;
         user.verifyToken=null;
         await user.save();
+         res.send(`
+      <h2>Email verified successfully!</h2>
+      <p>You can now login to the app.</p>
+    `);
         res.status(200).json({
         message:"Email verified successfully"
         })

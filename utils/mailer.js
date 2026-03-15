@@ -1,10 +1,11 @@
 import e from "express";
 import fs from 'fs'
 import nodemailer from "nodemailer"
-export function mailSender(){
+export async function mailSender(req,res){
     try {
+         const user=await users.findOne({ email: email });
         let htmlS = fs.readFileSync("./utils/email.html", "utf8");
-         const VERIFY_LINK = `http://localhost:3000/verify-email?token=${token}`;
+         const VERIFY_LINK = `http://localhost:3000/verify-email?token=${user.verifyToken}`;
              htmlS = htmlS.replace("{{VERIFY_LINK}}", VERIFY_LINK);
 
        let mailTransporter =
