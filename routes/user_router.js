@@ -5,7 +5,7 @@ const router = express.Router();
 
 router.post("/create", createAccount);
 router.post("/login", loginUser);
-router.post("/verify", verifyEmail);
+router.get("/verify", verifyEmail);
 
 // router.post("/login", loginAccount);
 // router.post("/refresh", refreshTokenMethod);

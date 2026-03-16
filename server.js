@@ -6,13 +6,10 @@ import  router  from "./routes/user_router.js";
 const app = express();
 app.use(express.json()); 
 connectDB();
-app.get('/', (request, response) => {
-  return 'Hello World!';
-});
 app.use("/userAuth",router);
 
 // mailSender()
-app.listen(3000,()=>{
+app.listen(3000,"0.0.0.0",()=>{
   console.log("Server Running")
 }
 );

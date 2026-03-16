@@ -17,9 +17,7 @@ export async function createAccount(req, res) {
         console.log(token);
       
         const userCheck =await users.findOne({ email:email })
-          let htmlS = fs.readFileSync("./utils/email.html", "utf8");
-         const VERIFY_LINK = `http://localhost:3000/verify-email?token=${token}`;
-             htmlS = htmlS.replace("{{VERIFY_LINK}}", VERIFY_LINK);
+         
         if (userCheck) {
           return res.status(409).json({
             message: "Email already exists"
@@ -32,34 +30,7 @@ export async function createAccount(req, res) {
             refreshToken: "refreshed Token",
             createdAt: Date.now(),
         })
-       let mailTransporter =
-    nodemailer.createTransport(
-        {
-            service: 'gmail',
-             port: 465,
-   secure: true,
-            auth: {
-                user: 'aleppo.vs2@gmail.com',
-                pass: 'yltovszroyubeowm'
-            }
-        }
-    );
-
-let mailDetails = {
-    from: 'aleppo.vs2@gmail.com',
-    to: 'siranos1999@gmail.com',
-    html:htmlS
-};
-
-mailTransporter
-    .sendMail(mailDetails,
-        function (err, data) {
-            if (err) {
-                console.log(`Error Occurs:${err}`);
-            } else {
-                console.log('Email sent successfully');
-            }
-        });
+        await mailSender(email,token);
         res.status(201).json({
             newUser, message: 'User Created Succsesfully'
         })
@@ -86,11 +57,10 @@ export async function loginUser(req,res) {
             const email = req.body.email
          const password = req.body.password
         const user=await users.findOne({ email: email });
-        const verifyToken=user.verifyToken
+        const token=user.verifyToken
           const isPasswordCorrect = await bcrypt.compare(password, user.password);
           if (!user.isVerified) {
-            // Kullanıcı daha önce verify edilmemişse mail gönder
-          await  mailSender();
+        await  mailSender(email,token);
 }
         // if(!user || user.isVerified === false || !isPasswordCorrect){
         //     res.status(401).json({
@@ -121,10 +91,11 @@ export async function loginUser(req,res) {
         // })
                res.status(200).json({
       message: "Login successful",
-      verifyToken,
+      token,
     //   refreshToken,
       user
     });
+      
     console.log(JSON.stringify(user)) 
     } catch (error) {
         return res.status(500).json(
@@ -137,31 +108,37 @@ export async function loginUser(req,res) {
 }
 
 
-export async function verifyEmail(req,res){
-    const token = req.body.verifyToken;
-      
-    const user= await users.findOne({
-        verifyToken:token
-    })
-    if(!user){
-        res.status(400).json({
-            messaage:"User Not Found..."
-        })}
-    if(!token)return  res.status(400).json({
-            messaage:"Token is Invalid..."
-        })
-        
-     user.isVerified=true;
-        user.verifyToken=null;
-        await user.save();
-         res.send(`
-      <h2>Email verified successfully!</h2>
-      <p>You can now login to the app.</p>
-    `);
-        res.status(200).json({
-        message:"Email verified successfully"
-        })
+export async function verifyEmail(req, res) {
+  try {
+    const token = req.query.token; // ✅ query parametreden al
+    console.log(`Received token: ${token}`);
 
+    if (!token) {
+      return res.status(400).send("<h2>Token is missing or invalid.</h2>");
+    }
+
+    const user = await users.findOne({ verifyToken: token });
+
+    if (!user) {
+      return res.status(400).send("<h2>User not found or token invalid.</h2>");
+    }
+
+    user.isVerified = true;
+    user.verifyToken = null;
+    await user.save();
+
+    res.send(`
+      <html>
+        <body style="text-align:center; font-family:sans-serif;">
+          <h2>Email verified successfully!</h2>
+          <p>You can now login to the app.</p>
+        </body>
+      </html>
+    `);
+  } catch (error) {
+    console.log("VerifyEmail ERROR:", error);
+    res.status(500).send("<h2>Server error. Please try again.</h2>");
+  }
 }
 // export async function updateUser(req, res) {
 //     try {
