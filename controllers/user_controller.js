@@ -72,6 +72,7 @@ export async function loginUser(req,res) {
         _id: user._id,
         email: user.email,
         password:user.password,
+        isVerified:user.isVerified
       },
       process.env.JWT_SECRET,
       {
@@ -92,6 +93,7 @@ export async function loginUser(req,res) {
                res.status(200).json({
       message: "Login successful",
       token,
+      accessToken,
     //   refreshToken,
       user
     });
@@ -110,7 +112,7 @@ export async function loginUser(req,res) {
 
 export async function verifyEmail(req, res) {
   try {
-    const token = req.query.token; // ✅ query parametreden al
+    const token = req.query.token; 
     console.log(`Received token: ${token}`);
 
     if (!token) {
