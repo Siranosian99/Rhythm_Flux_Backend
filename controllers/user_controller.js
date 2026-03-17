@@ -1,118 +1,120 @@
-import  verify from "jsonwebtoken";
+import verify from "jsonwebtoken";
 import crypto from "crypto"
 import users from "../models/user_model.js"
 import bcrypt from 'bcryptjs'
-import  jwt from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer"
 import fs from "fs"
 import { mailSender } from "../utils/mailer.js";
 
 export async function createAccount(req, res) {
-      const email = req.body.email.toLowerCase();
-    try {
+  const email = req.body.email.toLowerCase();
+  try {
 
-        const token = crypto.randomBytes(32).toString("hex");
-    
+    const token = crypto.randomBytes(32).toString("hex");
 
-        console.log(token);
-      
-        const userCheck =await users.findOne({ email:email })
-         
-        if (userCheck) {
-          return res.status(409).json({
-            message: "Email already exists"
-          });
-        }
-        const newUser = await users.create({
-            email: email,
-            password: req.body.password,
-            verifyToken: token,
-            refreshToken: "refreshed Token",
-            createdAt: Date.now(),
-        })
-        await mailSender(email,token);
-        res.status(201).json({
-            newUser, message: 'User Created Succsesfully'
-        })
-    } catch (error) {
-        return res.status(500).json(
-            {
-                message: `Error Can't Create Account:${error}`
-            }
-        )
+
+    console.log(token);
+
+    const userCheck = await users.findOne({ email: email })
+
+    if (userCheck) {
+      return res.status(409).json({
+        message: "Email already exists"
+      });
     }
+    const newUser = await users.create({
+      email: email,
+      password: req.body.password,
+      verifyToken: token,
+      createdAt: Date.now(),
+    })
+    await mailSender(email, token);
+    res.status(201).json({
+      newUser, message: 'User Created Succsesfully'
+    })
+  } catch (error) {
+    return res.status(500).json(
+      {
+        message: `Error Can't Create Account:${error}`
+      }
+    )
+  }
 }
 
-// export async function getUser(req, res) {
-//     try {
-//         if () { }
-//         else { }
-//     } catch (error) {
 
-//     }
-
-// }
-export async function loginUser(req,res) {
-    try {
-            const email = req.body.email
-         const password = req.body.password
-        const user=await users.findOne({ email: email });
-        const token=user.verifyToken
-          const isPasswordCorrect = await bcrypt.compare(password, user.password);
-          if (!user.isVerified) {
-        await  mailSender(email,token);
-}
-        // if(!user || user.isVerified === false || !isPasswordCorrect){
-        //     res.status(401).json({
-        //     messaage:"User Not Found Token is Invalid or Password is Incorrect...."
-        // })
-        // }
-           const accessToken = jwt.sign(
+export async function loginUser(req, res) {
+  try {
+    const email = req.body.email
+    const password = req.body.password
+    const user = await users.findOne({ email: email });
+    const token = user.verifyToken
+    const isPasswordCorrect = await bcrypt.compare(password, user.password);
+    if (!user.isVerified) {
+      await mailSender(email, token);
+    }
+    // if(!user || user.isVerified === false || !isPasswordCorrect){
+    //     res.status(401).json({
+    //     messaage:"User Not Found Token is Invalid or Password is Incorrect...."
+    // })
+    // }
+    const accessToken = jwt.sign(
       {
         _id: user._id,
         email: user.email,
-        password:user.password,
-        isVerified:user.isVerified
+        isVerified: user.isVerified
       },
       process.env.JWT_SECRET,
       {
         expiresIn: "1m"
       }
     );
-   
-    //     if (!isPasswordCorrect) {
-    //   return res.status(401).json({
-    //     message: "Password is Incorrect"
-    //   });
-    // }
+    const refreshToken = jwt.sign(
+      {
+          _id: user._id,
+        email: user.email,
+        isVerified: user.isVerified
+      },
+      process.env.REFRESH_KEY,
+      {
+        expiresIn: "7d"
+      }
+    );
+        user.refreshToken = refreshToken
+        await user.save();
 
-        // res.status(200).json({
-        //     message:"Login Completed",
-        //     toekn:`Your login Token:${accessToken}`
-        // })
-               res.status(200).json({
+        if (!isPasswordCorrect) {
+      return res.status(401).json({
+        message: "Password is Incorrect"
+      });
+    }
+
+    // res.status(200).json({
+    //     message:"Login Completed",
+    //     toekn:`Your login Token:${accessToken}`
+    // })
+    res.status(200).json({
       message: "Login successful",
       token,
       accessToken,
-    //   refreshToken,
+      refreshToken,
       user
     });
-      
-    console.log(JSON.stringify(user)) 
-    } catch (error) {
-        return res.status(500).json(
-            {
-                message: `Error Can't Login Account:${error}`
-            }
-        )
-    }
-    
+
+  } catch (error) {
+    return res.status(500).json(
+      {
+        message: `Error Can't Login Account:${error}`
+      }
+    )
+  }
+
 }
 
 
 export async function verifyEmail(req, res) {
   try {
-    const token = req.query.token; 
+    const token = req.query.token;
     console.log(`Received token: ${token}`);
 
     if (!token) {
@@ -142,6 +144,57 @@ export async function verifyEmail(req, res) {
     res.status(500).send("<h2>Server error. Please try again.</h2>");
   }
 }
+
+export async function refreshTokenMethod(req, res) {
+  try {
+    const  refreshToken  = req.body;
+    if (!refreshToken) {
+      return res.status(400).json({ message: "Refresh token required" });
+    }
+    const decoded = jwt.verify(refreshToken, process.env.REFRESH_KEY);
+
+    const user =await users.findOne({refreshToken});
+    if (!user) {
+      return res.status(401).json({ message: "Refresh token not valid" });
+    }
+    const accessToken = jwt.sign(
+      {
+        _id: decoded._id,
+        email: decoded.email,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "1m" }
+    );
+    console.log(`Refreshed TOKEN: ${accessToken}`)
+    res.status(200).json({
+      message: "Access token refreshed successfully",
+      accessToken,
+      refreshToken, 
+      user: {
+        userId: user.userId,
+        email: user.email,
+      },
+    });
+  } catch (error) {
+    res.status(401).json({
+      message: "Invalid or expired refresh token",
+      error: error.message,
+    });
+  }
+}
+
+// export async function getUser(req, res) {
+//     try {
+//         if () { }
+//         else { }
+//     } catch (error) {
+
+//     }
+
+// }
+
+
+
 // export async function updateUser(req, res) {
 //     try {
 //         if () { }
