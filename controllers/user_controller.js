@@ -71,7 +71,7 @@ export async function loginUser(req, res) {
     );
     const refreshToken = jwt.sign(
       {
-          _id: user._id,
+        _id: user._id,
         email: user.email,
         isVerified: user.isVerified
       },
@@ -80,10 +80,10 @@ export async function loginUser(req, res) {
         expiresIn: "7d"
       }
     );
-        user.refreshToken = refreshToken
-        await user.save();
+    user.refreshToken = refreshToken
+    await user.save();
 
-        if (!isPasswordCorrect) {
+    if (!isPasswordCorrect) {
       return res.status(401).json({
         message: "Password is Incorrect"
       });
@@ -145,15 +145,15 @@ export async function verifyEmail(req, res) {
   }
 }
 
-export async function refreshTokenMethod(req, res) {
+export async function refreshToken(req, res) {
   try {
-    const  refreshToken  = req.body;
+    const refreshToken = req.body;
     if (!refreshToken) {
       return res.status(400).json({ message: "Refresh token required" });
     }
     const decoded = jwt.verify(refreshToken, process.env.REFRESH_KEY);
 
-    const user =await users.findOne({refreshToken});
+    const user = await users.findOne({ refreshToken });
     if (!user) {
       return res.status(401).json({ message: "Refresh token not valid" });
     }
@@ -169,7 +169,7 @@ export async function refreshTokenMethod(req, res) {
     res.status(200).json({
       message: "Access token refreshed successfully",
       accessToken,
-      refreshToken, 
+      refreshToken,
       user: {
         userId: user.userId,
         email: user.email,
@@ -183,16 +183,31 @@ export async function refreshTokenMethod(req, res) {
   }
 }
 
-// export async function getUser(req, res) {
-//     try {
-//         if () { }
-//         else { }
-//     } catch (error) {
+export async function getUser(req, res) {
+  try {
+    const userId = req.query._id.toString();
+    const user = await users
+      .findOne({_id:userId})
+      .select("-password -refreshToken"); // hassas verileri çıkar
 
-//     }
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
 
-// }
+    res.status(200).json({
+      message: "User fetched successfully",
+      userId,
+    });
 
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching user",
+      error: error.message,
+    });
+  }
+}
 
 
 // export async function updateUser(req, res) {
