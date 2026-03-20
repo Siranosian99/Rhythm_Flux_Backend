@@ -23,6 +23,10 @@ const userSchema= mongoose.Schema({
             type:String,
             required:false
         },  
+            accessToken:{
+            type:String,
+            required:false
+        },  
           isVerified: {
     type: Boolean,
     default: false
@@ -44,3 +48,5 @@ userSchema.pre("save",async function hashPassword() {
 });
 
 export default mongoose.model("users",userSchema)
+
+

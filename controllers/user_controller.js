@@ -13,9 +13,6 @@ export async function createAccount(req, res) {
 
     const token = crypto.randomBytes(32).toString("hex");
 
-
-    console.log(token);
-
     const userCheck = await users.findOne({ email: email })
 
     if (userCheck) {
@@ -80,6 +77,7 @@ export async function loginUser(req, res) {
         expiresIn: "7d"
       }
     );
+    user.accessToken= accessToken
     user.refreshToken = refreshToken
     await user.save();
 
@@ -163,7 +161,7 @@ export async function refreshToken(req, res) {
         email: decoded.email,
       },
       process.env.JWT_SECRET,
-      { expiresIn: "1m" }
+      { expiresIn: 600 }
     );
     console.log(`Refreshed TOKEN: ${accessToken}`)
     res.status(200).json({
@@ -185,7 +183,7 @@ export async function refreshToken(req, res) {
 
 export async function getUser(req, res) {
   try {
-    const userId = req.query._id.toString();
+    const userId = "69bd3011dcf3914ff9de0e42";
     const user = await users
       .findOne({_id:userId})
       .select("-password -refreshToken"); // hassas verileri çıkar
