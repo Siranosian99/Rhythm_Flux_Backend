@@ -183,10 +183,10 @@ export async function refreshToken(req, res) {
 
 export async function getUser(req, res) {
   try {
-    const userId = "69bd3011dcf3914ff9de0e42";
+    const token = req.query.accessToken;
     const user = await users
-      .findOne({_id:userId})
-      .select("-password -refreshToken"); // hassas verileri çıkar
+      .findOne({accessToken:token})
+      .select("-password -refreshToken"); 
 
     if (!user) {
       return res.status(404).json({
@@ -196,7 +196,7 @@ export async function getUser(req, res) {
 
     res.status(200).json({
       message: "User fetched successfully",
-      userId,
+    accessToken
     });
 
   } catch (error) {
