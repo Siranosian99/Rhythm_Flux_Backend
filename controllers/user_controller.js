@@ -145,16 +145,20 @@ export async function verifyEmail(req, res) {
 
 export async function refreshToken(req, res) {
   try {
-    const refreshToken = req.body;
+    const { refreshToken } = req.body; ``
+
     if (!refreshToken) {
       return res.status(400).json({ message: "Refresh token required" });
     }
+
     const decoded = jwt.verify(refreshToken, process.env.REFRESH_KEY);
 
     const user = await users.findOne({ refreshToken });
+
     if (!user) {
       return res.status(401).json({ message: "Refresh token not valid" });
     }
+
     const accessToken = jwt.sign(
       {
         _id: decoded._id,
@@ -163,7 +167,9 @@ export async function refreshToken(req, res) {
       process.env.JWT_SECRET,
       { expiresIn: 600 }
     );
-    console.log(`Refreshed TOKEN: ${accessToken}`)
+
+    console.log(`Refreshed TOKEN: ${accessToken}`);
+
     res.status(200).json({
       message: "Access token refreshed successfully",
       accessToken,
@@ -183,10 +189,8 @@ export async function refreshToken(req, res) {
 
 export async function getUser(req, res) {
   try {
-    const token = req.query.accessToken;
-    const user = await users
-      .findOne({accessToken:token})
-  
+    const user = await users.findById(req.user._id); // 🔥 sadece bunu kullan
+
     if (!user) {
       return res.status(404).json({
         message: "User not found",
@@ -195,7 +199,7 @@ export async function getUser(req, res) {
 
     res.status(200).json({
       message: "User fetched successfully",
-    accessToken
+      user,
     });
 
   } catch (error) {
@@ -225,3 +229,33 @@ export async function getUser(req, res) {
 //     }
 
 // }
+
+
+// eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.
+// eyJfaWQiOiI2OWJkYTc5ZGMzNjM3NWFlM2E5MGZhMDciLCJlbWFpbCI6InNpcmFub3MxOTk5QGdtYWlsLmNvbSIsImlhdCI6MTc3NDA4ODM2MywiZXhwIjoxNzc0MDg4OTYzfQ.
+// Kz9FHvP1uMP9BOx93yT9Odx9ZY1d3EFGztzjK4jr7og
+
+
+// eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.
+// eyJfaWQiOiI2OWJkYTc5ZGMzNjM3NWFlM2E5MGZhMDciLCJlbWFpbCI6InNpcmFub3MxOTk5QGdtYWlsLmNvbSIsImlzVmVyaWZpZWQiOmZhbHNlLCJpYXQiOjE3NzQwODYyMzcsImV4cCI6MTc3NDA4NjI5N30.
+// iQXuIxbiHMgsr1lGk24EG0zEKa71KG-X2zVLj3WqsY0
+
+
+// eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.
+// eyJfaWQiOiI2OWJkYTc5ZGMzNjM3NWFlM2E5MGZhMDciLCJlbWFpbCI6InNpcmFub3MxOTk5QGdtYWlsLmNvbSIsImlzVmVyaWZpZWQiOmZhbHNlLCJpYXQiOjE3NzQwODg5MjIsImV4cCI6MTc3NDA4ODk4Mn0.
+// i9skIlHYEV0x46MKQ9X1QNw1_Bnaj3fEm2T2Ng-_CIY
+
+// eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.
+// eyJfaWQiOiI2OWJkYTc5ZGMzNjM3NWFlM2E5MGZhMDciLCJlbWFpbCI6InNpcmFub3MxOTk5QGdtYWlsLmNvbSIsImlzVmVyaWZpZWQiOmZhbHNlLCJpYXQiOjE3NzQwODg5MjIsImV4cCI6MTc3NDA4ODk4Mn0.
+// i9skIlHYEV0x46MKQ9X1QNw1_Bnaj3fEm2T2Ng-_CIY
+
+// eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.
+// eyJfaWQiOiI2OWJlNzRiYmIxMjBiYWQ4NjljNGYyMjY
+// iLCJlbWFpbCI6InNpcmFub3MxOTk5QGdtYWlsLmNvbSIsImlzVmVyaWZpZWQiOmZhbHNlLCJpYXQiOjE3NzQwODk0MTEsImV4cCI6MTc3NDA4OTQ3MX0.
+// HURWieO_w9wGHpvzt-B3f9WsThh5gmo6Gfu_bTdHNjE
+
+
+// eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2OWJlNzRiYmIxMjBiYWQ4NjljNGYyMjYiLCJlbWFpbCI6InNpcmFub3MxOTk5QGdtYWlsLmNvbSIsImlzVmVyaWZpZWQiOmZhbHNlLCJpYXQiOjE3NzQwODk0MTEsImV4cCI6MTc3NDA4OTQ3MX0.HURWieO_w9wGHpvzt-B3f9WsThh5gmo6Gfu_bTdHNjE
+
+
+

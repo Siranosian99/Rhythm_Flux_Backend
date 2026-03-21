@@ -1,19 +1,18 @@
-import jwt from "jsonwebtoken";
-    export function authMiddleware(req, res, next) {
-    const authHeader = req.headers.authorization;
+    import jwt from "jsonwebtoken";
+export async function authMiddleware(req, res, next) {
+  const token = req.headers.authorization?.split(" ")[1];
 
-    if (!authHeader) {
-        return res.status(401).json({ message: "No token" });
-    }
+  if (!token) {
+    return res.status(401).json({ message: "No token" });
+  }
 
-    const token = authHeader.split(" ")[1];
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        req.user = decoded;
-        console.log(req.user)
-        next();
-    } catch (error) {
-        return res.status(401).json({ message: `Token expired or invalid ${error}-----` });
-    }
-    }
+    req.user = decoded; 
+
+    next();
+  } catch (error) {
+    return res.status(401).json({ message: "Invalid token" });
+  }
+}
