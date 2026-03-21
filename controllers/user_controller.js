@@ -186,8 +186,7 @@ export async function getUser(req, res) {
     const token = req.query.accessToken;
     const user = await users
       .findOne({accessToken:token})
-      .select("-password -refreshToken"); 
-
+  
     if (!user) {
       return res.status(404).json({
         message: "User not found",
