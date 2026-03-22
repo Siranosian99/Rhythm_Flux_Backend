@@ -189,7 +189,7 @@ export async function refreshToken(req, res) {
 
 export async function getUser(req, res) {
   try {
-    const user = await users.findById(req.user._id); // 🔥 sadece bunu kullan
+    const user = await users.findById(req.user._id); 
 
     if (!user) {
       return res.status(404).json({
