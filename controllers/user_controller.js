@@ -45,14 +45,25 @@ export async function loginUser(req, res) {
     const email = req.body.email
     const password = req.body.password
     const user = await users.findOne({ email: email });
+    if(!user){
+      res.status(404).json({
+        messaage:"User Not Found."
+    })
+    }
+     const isPasswordCorrect = await bcrypt.compare(password, user.password);
+        if(!isPasswordCorrect){
+        res.status(401).json({
+        messaage:"Password is Incorrect...."
+    })
+    }
     const token = user.verifyToken
-    const isPasswordCorrect = await bcrypt.compare(password, user.password);
+   
     if (!user.isVerified) {
       await mailSender(email, token);
     }
-    // if(!user || user.isVerified === false || !isPasswordCorrect){
+    // if(user.isVerified === false || !isPasswordCorrect){
     //     res.status(401).json({
-    //     messaage:"User Not Found Token is Invalid or Password is Incorrect...."
+    //     messaage:"Token is Invalid or Password is Incorrect...."
     // })
     // }
     const accessToken = jwt.sign(
@@ -79,13 +90,8 @@ export async function loginUser(req, res) {
     );
     user.accessToken= accessToken
     user.refreshToken = refreshToken
+    user.isVerified=isVerified
     await user.save();
-
-    if (!isPasswordCorrect) {
-      return res.status(401).json({
-        message: "Password is Incorrect"
-      });
-    }
 
     // res.status(200).json({
     //     message:"Login Completed",
