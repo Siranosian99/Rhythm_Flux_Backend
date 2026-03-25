@@ -58,9 +58,9 @@ export async function loginUser(req, res) {
     }
     const token = user.verifyToken
    
-    if (!user.isVerified) {
-      await mailSender(email, token);
-    }
+    // if (!user.isVerified) {
+    //   await mailSender(email, token);
+    // }
     // if(user.isVerified === false || !isPasswordCorrect){
     //     res.status(401).json({
     //     messaage:"Token is Invalid or Password is Incorrect...."
@@ -90,7 +90,6 @@ export async function loginUser(req, res) {
     );
     user.accessToken= accessToken
     user.refreshToken = refreshToken
-    user.isVerified=isVerified
     await user.save();
 
     // res.status(200).json({
