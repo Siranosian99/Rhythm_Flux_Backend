@@ -1,15 +1,17 @@
 import express from "express";
-import  audioData  from "./songs/song.js";
 import { connectDB } from "./services/mongo_server.js";
 // import { mailSender } from "./utils/mailer.js";
-import  router  from "./routes/user_router.js";
+import router from "./routes/user_router.js";
+import srouter from "./routes/song_router.js";
 const app = express();
-app.use(express.json()); 
+app.use(express.json());
+
 connectDB();
-app.use("/userAuth",router);
+
+app.use("/userAuth", router);
+app.use("/serviceAnalyze", srouter);
 
 // mailSender()
-app.listen(3000,"0.0.0.0",()=>{
-  console.log("Server Running")
-}
-);
+app.listen(3000, "0.0.0.0", () => {
+  console.log("Server Running");
+});

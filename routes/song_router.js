@@ -1,13 +1,10 @@
 import express from "express";
-import multer  from "multer";
-import { beatAnalyzer } from "../songs/song";
-import { upload } from "../middlewares/upload.middleware";
+import multer from "multer";
+import { beatAnalyzer, saveRhythms } from "../controllers/song_controller.js";
+import { upload } from "../middlewares/upload.middleware.js";
 const srouter = express.Router();
 
-srouter.post("/analyze", upload.single("audio"), beatAnalyzer)
-// router.post("/login", loginUser);
-// router.get("/verify", verifyEmail);
-// router.get("/me",authMiddleware, getUser);
-// router.post("/refresh", refreshToken);
+srouter.post("/analyzeMusic", upload.single("audio"), beatAnalyzer);
+srouter.post("/saveRhythms", saveRhythms);
 
 export default srouter;

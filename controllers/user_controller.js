@@ -1,23 +1,22 @@
 import verify from "jsonwebtoken";
-import crypto from "crypto"
-import users from "../models/user_model.js"
-import bcrypt from 'bcryptjs'
+import crypto from "crypto";
+import users from "../models/user_model.js";
+import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import nodemailer from "nodemailer"
-import fs from "fs"
+import nodemailer from "nodemailer";
+import fs from "fs";
 import { mailSender } from "../utils/mailer.js";
 
 export async function createAccount(req, res) {
   const email = req.body.email.toLowerCase();
   try {
-
     const token = crypto.randomBytes(32).toString("hex");
 
-    const userCheck = await users.findOne({ email: email })
+    const userCheck = await users.findOne({ email: email });
 
     if (userCheck) {
       return res.status(409).json({
-        message: "Email already exists"
+        message: "Email already exists",
       });
     }
     const newUser = await users.create({
@@ -25,39 +24,37 @@ export async function createAccount(req, res) {
       password: req.body.password,
       verifyToken: token,
       createdAt: Date.now(),
-    })
+    });
     await mailSender(email, token);
     res.status(201).json({
-      newUser, message: 'User Created Succsesfully'
-    })
+      newUser,
+      message: "User Created Succsesfully",
+    });
   } catch (error) {
-    return res.status(500).json(
-      {
-        message: `Error Can't Create Account:${error}`
-      }
-    )
+    return res.status(500).json({
+      message: `Error Can't Create Account:${error}`,
+    });
   }
 }
 
-
 export async function loginUser(req, res) {
   try {
-    const email = req.body.email
-    const password = req.body.password
+    const email = req.body.email;
+    const password = req.body.password;
     const user = await users.findOne({ email: email });
-    if(!user){
+    if (!user) {
       res.status(404).json({
-        messaage:"User Not Found."
-    })
+        messaage: "User Not Found.",
+      });
     }
-     const isPasswordCorrect = await bcrypt.compare(password, user.password);
-        if(!isPasswordCorrect){
-        res.status(401).json({
-        messaage:"Password is Incorrect...."
-    })
+    const isPasswordCorrect = await bcrypt.compare(password, user.password);
+    if (!isPasswordCorrect) {
+      res.status(401).json({
+        messaage: "Password is Incorrect....",
+      });
     }
-    const token = user.verifyToken
-   
+    const token = user.verifyToken;
+
     // if (!user.isVerified) {
     //   await mailSender(email, token);
     // }
@@ -70,26 +67,26 @@ export async function loginUser(req, res) {
       {
         _id: user._id,
         email: user.email,
-        isVerified: user.isVerified
+        isVerified: user.isVerified,
       },
       process.env.JWT_SECRET,
       {
-        expiresIn: "1m"
-      }
+        expiresIn: "1m",
+      },
     );
     const refreshToken = jwt.sign(
       {
         _id: user._id,
         email: user.email,
-        isVerified: user.isVerified
+        isVerified: user.isVerified,
       },
       process.env.REFRESH_KEY,
       {
-        expiresIn: "7d"
-      }
+        expiresIn: "7d",
+      },
     );
-    user.accessToken= accessToken
-    user.refreshToken = refreshToken
+    user.accessToken = accessToken;
+    user.refreshToken = refreshToken;
     await user.save();
 
     // res.status(200).json({
@@ -101,19 +98,14 @@ export async function loginUser(req, res) {
       token,
       accessToken,
       refreshToken,
-      user
+      user,
     });
-
   } catch (error) {
-    return res.status(500).json(
-      {
-        message: `Error Can't Login Account:${error}`
-      }
-    )
+    return res.status(500).json({
+      message: `Error Can't Login Account:${error}`,
+    });
   }
-
 }
-
 
 export async function verifyEmail(req, res) {
   try {
@@ -150,7 +142,8 @@ export async function verifyEmail(req, res) {
 
 export async function refreshToken(req, res) {
   try {
-    const { refreshToken } = req.body; ``
+    const { refreshToken } = req.body;
+    ``;
 
     if (!refreshToken) {
       return res.status(400).json({ message: "Refresh token required" });
@@ -170,7 +163,7 @@ export async function refreshToken(req, res) {
         email: decoded.email,
       },
       process.env.JWT_SECRET,
-      { expiresIn: 600 }
+      { expiresIn: 600 },
     );
 
     console.log(`Refreshed TOKEN: ${accessToken}`);
@@ -194,7 +187,7 @@ export async function refreshToken(req, res) {
 
 export async function getUser(req, res) {
   try {
-    const user = await users.findById(req.user._id); 
+    const user = await users.findById(req.user._id);
 
     if (!user) {
       return res.status(404).json({
@@ -206,7 +199,6 @@ export async function getUser(req, res) {
       message: "User fetched successfully",
       user,
     });
-
   } catch (error) {
     res.status(500).json({
       message: "Error fetching user",
@@ -214,7 +206,6 @@ export async function getUser(req, res) {
     });
   }
 }
-
 
 // export async function updateUser(req, res) {
 //     try {
@@ -235,16 +226,13 @@ export async function getUser(req, res) {
 
 // }
 
-
 // eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.
 // eyJfaWQiOiI2OWJkYTc5ZGMzNjM3NWFlM2E5MGZhMDciLCJlbWFpbCI6InNpcmFub3MxOTk5QGdtYWlsLmNvbSIsImlhdCI6MTc3NDA4ODM2MywiZXhwIjoxNzc0MDg4OTYzfQ.
 // Kz9FHvP1uMP9BOx93yT9Odx9ZY1d3EFGztzjK4jr7og
 
-
 // eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.
 // eyJfaWQiOiI2OWJkYTc5ZGMzNjM3NWFlM2E5MGZhMDciLCJlbWFpbCI6InNpcmFub3MxOTk5QGdtYWlsLmNvbSIsImlzVmVyaWZpZWQiOmZhbHNlLCJpYXQiOjE3NzQwODYyMzcsImV4cCI6MTc3NDA4NjI5N30.
 // iQXuIxbiHMgsr1lGk24EG0zEKa71KG-X2zVLj3WqsY0
-
 
 // eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.
 // eyJfaWQiOiI2OWJkYTc5ZGMzNjM3NWFlM2E5MGZhMDciLCJlbWFpbCI6InNpcmFub3MxOTk5QGdtYWlsLmNvbSIsImlzVmVyaWZpZWQiOmZhbHNlLCJpYXQiOjE3NzQwODg5MjIsImV4cCI6MTc3NDA4ODk4Mn0.
@@ -259,8 +247,4 @@ export async function getUser(req, res) {
 // iLCJlbWFpbCI6InNpcmFub3MxOTk5QGdtYWlsLmNvbSIsImlzVmVyaWZpZWQiOmZhbHNlLCJpYXQiOjE3NzQwODk0MTEsImV4cCI6MTc3NDA4OTQ3MX0.
 // HURWieO_w9wGHpvzt-B3f9WsThh5gmo6Gfu_bTdHNjE
 
-
 // eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2OWJlNzRiYmIxMjBiYWQ4NjljNGYyMjYiLCJlbWFpbCI6InNpcmFub3MxOTk5QGdtYWlsLmNvbSIsImlzVmVyaWZpZWQiOmZhbHNlLCJpYXQiOjE3NzQwODk0MTEsImV4cCI6MTc3NDA4OTQ3MX0.HURWieO_w9wGHpvzt-B3f9WsThh5gmo6Gfu_bTdHNjE
-
-
-

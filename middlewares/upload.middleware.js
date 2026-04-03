@@ -9,5 +9,5 @@ export const upload = multer({
     } else {
       cb(new Error("Sadece audio!"));
     }
-  }
+  },
 });
