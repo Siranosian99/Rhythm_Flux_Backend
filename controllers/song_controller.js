@@ -15,7 +15,7 @@ export async function beatAnalyzer(req, res) {
     console.log("Beats:", mt.beats);
 
     // JSON olarak kaydet
-    return res.json({
+    return res.status(201).json({
       bpm: mt.tempo,
       beats: mt.beats,
     });
@@ -31,7 +31,7 @@ export async function beatAnalyzer(req, res) {
     //   ),
     // );
   } catch (error) {
-    console.error(err);
+    console.log(err);
     return res.status(500).json({ error: "analysis failed" });
   }
 }
