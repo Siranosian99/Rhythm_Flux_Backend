@@ -12,5 +12,5 @@ const srouter = express.Router();
 
 srouter.post("/analyzeMusic", upload.single("audio"), beatAnalyzer);
 srouter.post("/saveRhythms", authMiddleware, saveRhythms);
-srouter.get("/getRhythms", getRhythms);
+srouter.get("/getRhythms",authMiddleware, getRhythms);
 export default srouter;

@@ -3,7 +3,6 @@ import decodeAudio from "audio-decode";
 import MusicTempo from "music-tempo";
 import songs from "../models/song_model.js";
 import user from "../models/user_model.js";
-import { use } from "react";
 export async function beatAnalyzer(req, res) {
   try {
     const buffer = req.file.buffer;
@@ -13,8 +12,8 @@ export async function beatAnalyzer(req, res) {
 
     const mt = new MusicTempo(channel);
 
-    console.log("BPM:", mt.tempo);
-    console.log("Beats:", mt.beats);
+    // console.log("BPM:", mt.tempo);
+    // console.log("Beats:", mt.beats);
 
     // JSON olarak kaydet
     return res.status(201).json({
@@ -40,7 +39,7 @@ export async function beatAnalyzer(req, res) {
 
 export async function saveRhythms(req, res) {
   try {
-    const user_id = req.user._id;
+    const userId = req.user._id;
     const bpm = req.body.bpm;
     const name = req.body.name;
     const beats = req.body.beats;
@@ -50,15 +49,15 @@ export async function saveRhythms(req, res) {
       });
     }
     const newMusic = await songs.create({
-      user_id: "69c44418c8a9c64e16c89708",
+      userId: userId,
       bpm: bpm,
       beats: beats,
       name: name,
     });
-
+    // console.log(user_id)
     res.status(201).json({
       newMusic,
-      user_id,
+      userId,
     });
   } catch (error) {
     return res.status(500).json({
