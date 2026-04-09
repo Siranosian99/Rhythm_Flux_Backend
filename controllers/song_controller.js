@@ -67,9 +67,9 @@ export async function saveRhythms(req, res) {
 }
 export async function getRhythms(req, res) {
   try {
-    user_id = req.user._id;
+  const userId = req.user._id;
     const rhythms = await songs.find({
-      user_id: user_id,
+      userId: userId,
     });
     if (!rhythms) {
       res.status(404).json({
