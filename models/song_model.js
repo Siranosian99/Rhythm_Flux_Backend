@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { type } from "os";
-import users from "../models/user_model.js"
+import users from "../models/user_model.js";
 
 const songSchema = new mongoose.Schema(
   {
