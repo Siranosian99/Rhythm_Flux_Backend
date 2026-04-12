@@ -4,7 +4,7 @@ import users from "../models/user_model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
-import fs from "fs";
+import scores from "../models/score_model.js";
 import { mailSender } from "../utils/mailer.js";
 
 export async function createAccount(req, res) {
@@ -202,6 +202,30 @@ export async function getUser(req, res) {
   } catch (error) {
     res.status(500).json({
       message: "Error fetching user",
+      error: error.message,
+    });
+  }
+}
+export async function saveScore(req, res) {
+  try {
+    const userId = req.user._id;
+
+    if (!userId) {
+      return res.status(404).json({
+        message: "User Id not found",
+      });
+    }
+    const userScore = await scores.create({
+      userId: userId,
+      scores: req.body.score,
+    });
+    res.status(200).json({
+      message: "Score fetched successfully",
+      userScore,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error Saving Score",
       error: error.message,
     });
   }
