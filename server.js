@@ -1,5 +1,7 @@
 import express from "express";
 import { connectDB } from "./services/mongo_server.js";
+import dns from "dns/promises";
+dns.setServers(["8.8.8.8","1.1.1.1"]);
 // import { mailSender } from "./utils/mailer.js";
 import router from "./routes/user_router.js";
 import srouter from "./routes/song_router.js";

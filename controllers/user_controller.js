@@ -215,10 +215,11 @@ export async function saveScore(req, res) {
         message: "User Id not found",
       });
     }
-    const userScore = await scores.create({
-      userId: userId,
-      scores: req.body.score,
-    });
+    const userScore = await scores.findOneAndUpdate(
+    { userId },
+      { $push: { scores: req.body.score } },
+        { returnDocument: "after", upsert: true }
+    );
     res.status(200).json({
       message: "Score fetched successfully",
       userScore,
@@ -226,6 +227,28 @@ export async function saveScore(req, res) {
   } catch (error) {
     res.status(500).json({
       message: "Error Saving Score",
+      error: error.message,
+    });
+  }
+}
+export async function getScores(req, res) {
+  try {
+    const userId = req.user._id;
+    const user = await users.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+const userScores = await scores.findOne({ userId });
+    res.status(200).json({
+      message: "Scores fetched successfully",
+      userScores,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching scores",
       error: error.message,
     });
   }

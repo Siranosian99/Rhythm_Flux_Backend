@@ -1,6 +1,7 @@
 import express from "express";
 import {
   createAccount,
+  getScores,
   getUser,
   loginUser,
   refreshToken,
@@ -17,6 +18,7 @@ router.get("/verify", verifyEmail);
 router.get("/me", authMiddleware, getUser);
 router.post("/refresh", refreshToken);
 router.post("/saveScore", authMiddleware, saveScore);
+router.get("/getScores", authMiddleware, getScores);
 
 // router.post("/login", loginAccount);
 // router.post("/refresh", refreshTokenMethod);
