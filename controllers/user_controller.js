@@ -216,9 +216,9 @@ export async function saveScore(req, res) {
       });
     }
     const userScore = await scores.findOneAndUpdate(
-    { userId },
+      { userId },
       { $push: { scores: req.body.score } },
-        { returnDocument: "after", upsert: true }
+      { returnDocument: "after", upsert: true },
     );
     res.status(200).json({
       message: "Score fetched successfully",
@@ -241,7 +241,7 @@ export async function getScores(req, res) {
         message: "User not found",
       });
     }
-const userScores = await scores.findOne({ userId });
+    const userScores = await scores.findOne({ userId });
     res.status(200).json({
       message: "Scores fetched successfully",
       userScores,
