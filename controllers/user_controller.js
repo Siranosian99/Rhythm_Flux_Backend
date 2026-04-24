@@ -82,7 +82,7 @@ export async function loginUser(req, res) {
       },
       process.env.REFRESH_KEY,
       {
-        expiresIn: "7d",
+        expiresIn: "1m",
       },
     );
     user.accessToken = accessToken;
@@ -163,7 +163,7 @@ export async function refreshToken(req, res) {
         email: decoded.email,
       },
       process.env.JWT_SECRET,
-      { expiresIn: 600 },
+      { expiresIn: "1m" },
     );
 
     console.log(`Refreshed TOKEN: ${accessToken}`);
