@@ -82,7 +82,7 @@ export async function loginUser(req, res) {
       },
       process.env.REFRESH_KEY,
       {
-        expiresIn: "1m",
+        expiresIn: "7d",
       },
     );
     user.accessToken = accessToken;
