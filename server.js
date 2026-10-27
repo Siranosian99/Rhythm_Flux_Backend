@@ -13,7 +13,7 @@ connectDB();
 app.use("/userAuth", router);
 app.use("/serviceAnalyze", srouter);
 
-// mailSender()
+// mailSender
 app.listen(3000, "0.0.0.0", () => {
   console.log("Server Running");
 });
